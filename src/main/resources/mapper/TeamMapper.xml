@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teamcollab.team.mapper.TeamMapper">
+
+    <!-- 基础字段映射 -->
+    <resultMap id="BaseResultMap" type="com.teamcollab.team.entity.Team">
+        <id column="team_id" property="teamId" />
+        <result column="team_name" property="teamName" />
+        <result column="sort_order" property="sortOrder" />
+        <result column="leader_id" property="leaderId" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        team_id, team_name, sort_order, leader_id, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.team.entity.Team" useGeneratedKeys="true" keyProperty="teamId">
+        INSERT INTO team (team_name, sort_order, leader_id, create_time, update_time)
+        VALUES (#{teamName}, #{sortOrder}, #{leaderId}, NOW(), NOW())
+    </insert>
+
+    <update id="updateById" parameterType="com.teamcollab.team.entity.Team">
+        UPDATE team
+        <set>
+            <if test="teamName != null">team_name = #{teamName},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="leaderId != null">leader_id = #{leaderId},</if>
+            update_time = NOW()
+        </set>
+        WHERE team_id = #{teamId}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM team WHERE team_id = #{teamId}
+    </delete>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM team WHERE team_id = #{teamId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM team ORDER BY sort_order ASC
+    </select>
+</mapper>

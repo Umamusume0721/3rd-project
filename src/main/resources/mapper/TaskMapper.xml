@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teamcollab.team.mapper.TaskMapper">
+
+    <resultMap id="BaseResultMap" type="com.teamcollab.team.entity.Task">
+        <id column="task_id" property="taskId" />
+        <result column="task_name" property="taskName" />
+        <result column="sort_order" property="sortOrder" />
+        <result column="leader_id" property="leaderId" />
+        <result column="priority" property="priority" />
+        <result column="status" property="status" />
+        <result column="deadline" property="deadline" />
+        <result column="detail" property="detail" />
+        <result column="project_id" property="projectId" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        task_id, task_name, sort_order, leader_id, priority, status, deadline, detail,
+        project_id, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.team.entity.Task"
+            useGeneratedKeys="true" keyProperty="taskId">
+        INSERT INTO task (
+            task_name, sort_order, leader_id, priority, status, deadline, detail,
+            project_id, create_time, update_time
+        )
+        VALUES (
+            #{taskName}, #{sortOrder}, #{leaderId}, #{priority}, #{status}, #{deadline}, #{detail},
+            #{projectId}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="updateById" parameterType="com.teamcollab.team.entity.Task">
+        UPDATE task
+        <set>
+            <if test="taskName != null">task_name = #{taskName},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="leaderId != null">leader_id = #{leaderId},</if>
+            <if test="priority != null">priority = #{priority},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="deadline != null">deadline = #{deadline},</if>
+            <if test="detail != null">detail = #{detail},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+            update_time = NOW()
+        </set>
+        WHERE task_id = #{taskId}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM task WHERE task_id = #{taskId}
+    </delete>
+
+    <delete id="deleteByProjectId" parameterType="java.lang.Long">
+        DELETE FROM task WHERE project_id = #{projectId}
+    </delete>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM task
+        WHERE task_id = #{taskId}
+    </select>
+
+    <select id="selectByProjectId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM task
+        WHERE project_id = #{projectId}
+        ORDER BY sort_order ASC, task_id ASC
+    </select>
+</mapper>

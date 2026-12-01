@@ -19,8 +19,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
+import static com.teamcollab.security.TokenUtils.reject;
+
 @Component
 public class AuthInterceptor implements HandlerInterceptor {
+    public static final String USER_ID_ATTRIBUTE =
+            AuthInterceptor.class.getName() + ".userId";
 
     private static final String HEADER = "Authorization";
     private static final String BEARER = "Bearer ";
@@ -28,14 +32,12 @@ public class AuthInterceptor implements HandlerInterceptor {
     private final JwtUtil jwtUtil;
     private final TokenBlacklist tokenBlacklist;
     private final PermissionService permissionService;
-    private final ObjectMapper objectMapper;
 
     public AuthInterceptor(JwtUtil jwtUtil, TokenBlacklist tokenBlacklist,
                            PermissionService permissionService, ObjectMapper objectMapper) {
         this.jwtUtil = jwtUtil;
         this.tokenBlacklist = tokenBlacklist;
         this.permissionService = permissionService;
-        this.objectMapper = objectMapper;
     }
 
     @Override
@@ -46,7 +48,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        String token = resolveToken(request);
+        String token = TokenUtils.resolveToken(request);
         if (token == null) {
             reject(response, ErrorCode.UNAUTHORIZED, 401);
             return false;
@@ -78,6 +80,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
         LoginUser loginUser = new LoginUser(userId, account, nickname, roleCodes, permCodes, superAdmin);
         UserContext.set(loginUser);
+        request.setAttribute(USER_ID_ATTRIBUTE, userId);
 
         if (handler instanceof HandlerMethod) {
             HandlerMethod method = (HandlerMethod) handler;
@@ -85,44 +88,17 @@ public class AuthInterceptor implements HandlerInterceptor {
             if (required == null) {
                 required = method.getBeanType().getAnnotation(RequirePermission.class);
             }
-            if (required != null && !hasAnyPermission(loginUser, required.value())) {
+            if (required != null && !TokenUtils.hasAnyPermission(loginUser, new String[]{required.value()})) {
                 reject(response, ErrorCode.FORBIDDEN, 403);
                 return false;
             }
         }
         return true;
     }
-
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
                                 Object handler, Exception ex) {
 
         UserContext.clear();
-    }
-
-    private boolean hasAnyPermission(LoginUser loginUser, String[] codes) {
-        if (codes == null || codes.length == 0) {
-            return true;
-        }
-        return Arrays.stream(codes).anyMatch(loginUser::hasPermission);
-    }
-
-    private String resolveToken(HttpServletRequest request) {
-        String header = request.getHeader(HEADER);
-        if (header == null || header.isBlank()) {
-            return null;
-        }
-        if (header.startsWith(BEARER)) {
-            String token = header.substring(BEARER.length()).trim();
-            return token.isEmpty() ? null : token;
-        }
-        return header.trim();
-    }
-
-    private void reject(HttpServletResponse response, ErrorCode errorCode, int httpStatus) throws IOException {
-        response.setStatus(httpStatus);
-        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write(objectMapper.writeValueAsString(R.fail(errorCode)));
     }
 }

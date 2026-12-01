@@ -2,19 +2,19 @@ package com.teamcollab.common;
 
 public enum ErrorCode {
 
-    SUCCESS(0, "成功"),
+    SUCCESS(200, "success"),
 
-    PARAM_ERROR(40001, "参数校验失败"),
+    PARAM_ERROR(400, "参数错误或业务限制"),
 
-    UNAUTHORIZED(40101, "未登录或未携带 Token"),
-    TOKEN_EXPIRED(40102, "Token 已失效，请重新登录"),
-    ACCOUNT_OR_PWD_ERROR(40103, "账号或密码错误"),
-    ACCOUNT_DISABLED(40104, "账号已被禁用"),
+    UNAUTHORIZED(401, "未登录或未携带 Token"),
+    TOKEN_EXPIRED(401, "Token 已失效，请重新登录"),
+    ACCOUNT_OR_PWD_ERROR(401, "账号或密码错误"),
+    ACCOUNT_DISABLED(401, "账号已被禁用"),
 
-    FORBIDDEN(40301, "无权限访问"),
-    NOT_FOUND(40401, "资源不存在"),
+    FORBIDDEN(403, "无权限访问"),
+    NOT_FOUND(400, "资源不存在"),
 
-    CONFLICT(40902, "操作冲突：请先处理关联数据"),
+    CONFLICT(400, "操作冲突：请先处理关联数据"),
     SERVER_ERROR(50000, "服务器内部错误");
 
     private final int code;

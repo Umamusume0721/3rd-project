@@ -22,9 +22,10 @@ INSERT INTO sys_permission (id, code, name, type, parent_id, sort) VALUES
 (4,  'user:disable',       '禁用/启用用户', 'ACTION', 0, 4),
 (5,  'role:list',          '查看角色列表', 'ACTION', 0, 5),
 (6,  'role:update',        '维护角色',   'ACTION', 0, 6),
-(7,  'role:assign-permission', '配置角色权限', 'ACTION', 0, 7);
+(7,  'role:assign-permission', '配置角色权限', 'ACTION', 0, 7),
+(8,  'dashboard:view',     '查看权限列表', 'ACTION', 0, 8);
 
--- 核心业务（D 组负责，此处仅预置权限点，接口由王浩宇实现）
+-- 团队、项目、任务、评论及权限列表接口的权限点
 INSERT INTO sys_permission (id, code, name, type, parent_id, sort) VALUES
 (11, 'team:create',        '创建团队',   'ACTION', 0, 11),
 (12, 'team:update',        '编辑团队',   'ACTION', 0, 12),
@@ -38,7 +39,15 @@ INSERT INTO sys_permission (id, code, name, type, parent_id, sort) VALUES
 (32, 'task:update',        '编辑任务',   'ACTION', 0, 32),
 (33, 'task:assign',        '指派负责人', 'ACTION', 0, 33),
 (34, 'task:delete',        '删除任务',   'ACTION', 0, 34),
-(41, 'comment:create',     '发表评论',   'ACTION', 0, 41);
+(41, 'comment:create',     '发表评论',   'ACTION', 0, 41),
+(42, 'comment:read',       '查看评论',   'ACTION', 0, 42),
+(43, 'comment:write',      '发表评论',   'ACTION', 0, 43),
+(44, 'team:read',          '查看团队',   'ACTION', 0, 44),
+(45, 'team:write',         '新增团队',   'ACTION', 0, 45),
+(46, 'project:read',       '查看项目',   'ACTION', 0, 46),
+(47, 'project:write',      '新增项目',   'ACTION', 0, 47),
+(48, 'task:read',          '查看任务',   'ACTION', 0, 48),
+(49, 'task:write',         '新增任务',   'ACTION', 0, 49);
 
 -- ---------------- 角色授权 ----------------
 -- 超级管理员：全部权限
@@ -49,12 +58,14 @@ SELECT 1, id FROM sys_permission;
 INSERT INTO sys_role_permission (role_id, permission_id)
 SELECT 2, id FROM sys_permission WHERE code NOT LIKE 'user:%' AND code NOT LIKE 'role:%';
 
--- 成员：任务与评论
+-- 成员：团队/项目/任务/评论读取，任务与评论操作
 INSERT INTO sys_role_permission (role_id, permission_id) VALUES
-(3, 31), (3, 32), (3, 33), (3, 41);
+(2, 8),
+(3, 8), (3, 31), (3, 32), (3, 33), (3, 41), (3, 42), (3, 43),
+(3, 44), (3, 46), (3, 48), (3, 49),
+(4, 8), (4, 42), (4, 44), (4, 46), (4, 48);
 
--- 访客：只读，无写权限（此处不授予任何 ACTION 权限）
--- 若需要“只读”能力，应在业务接口内部按 role_code 判定，而不是授予写权限
+-- 访客只获得查看权限，不授予写入权限
 
 -- ---------------- 账号 ----------------
 -- 密码均为 123456 的 BCrypt 哈希

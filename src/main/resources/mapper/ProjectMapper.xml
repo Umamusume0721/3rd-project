@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.teamcollab.team.mapper.ProjectMapper">
+
+    <resultMap id="BaseResultMap" type="com.teamcollab.team.entity.Project">
+        <id column="project_id" property="projectId" />
+        <result column="project_name" property="projectName" />
+        <result column="sort_order" property="sortOrder" />
+        <result column="leader_id" property="leaderId" />
+        <result column="work_deadline" property="workDeadline" />
+        <result column="team_id" property="teamId" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        project_id, project_name, sort_order, leader_id, work_deadline, team_id, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.teamcollab.team.entity.Project" useGeneratedKeys="true" keyProperty="projectId">
+        INSERT INTO project (project_name, sort_order, leader_id, work_deadline, team_id, create_time, update_time)
+        VALUES (#{projectName}, #{sortOrder}, #{leaderId}, #{workDeadline}, #{teamId}, NOW(), NOW())
+    </insert>
+
+    <update id="updateById" parameterType="com.teamcollab.team.entity.Project">
+        UPDATE project
+        <set>
+            <if test="projectName != null">project_name = #{projectName},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="leaderId != null">leader_id = #{leaderId},</if>
+            <if test="workDeadline != null">work_deadline = #{workDeadline},</if>
+            <if test="teamId != null">team_id = #{teamId},</if>
+            update_time = NOW()
+        </set>
+        WHERE project_id = #{projectId}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM project WHERE project_id = #{projectId}
+    </delete>
+
+    <select id="selectById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM project WHERE project_id = #{projectId}
+    </select>
+
+    <select id="selectByTeamId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM project WHERE team_id = #{teamId} ORDER BY sort_order ASC
+    </select>
+</mapper>
