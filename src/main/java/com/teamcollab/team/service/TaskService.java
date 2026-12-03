@@ -3,10 +3,13 @@ package com.teamcollab.team.service;
 import com.teamcollab.common.BizException;
 import com.teamcollab.common.ErrorCode;
 import com.teamcollab.team.dto.TaskRequest;
+import com.teamcollab.team.dto.TaskStatusRequest;
 import com.teamcollab.team.entity.Project;
 import com.teamcollab.team.entity.Task;
 import com.teamcollab.team.mapper.ProjectMapper;
 import com.teamcollab.team.mapper.TaskMapper;
+import com.teamcollab.team.vo.TaskBoardVO;
+import com.teamcollab.team.vo.TaskVO;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,6 +28,27 @@ public class TaskService {
     public List<Task> listByProjectId(Long projectId) {
         requireProject(projectId);
         return taskMapper.selectByProjectId(projectId);
+    }
+
+    public TaskBoardVO getBoard(Long projectId) {
+        Project project = requireProject(projectId);
+        TaskBoardVO board = new TaskBoardVO();
+        board.setProjectId(project.getProjectId());
+        board.setProjectName(project.getProjectName());
+        for (TaskVO task : taskMapper.selectBoardTasksByProjectId(projectId)) {
+            if (task.getStatus() == null) {
+                continue;
+            }
+            switch (task.getStatus()) {
+                case 1 -> board.getTodo().add(task);
+                case 2 -> board.getInProgress().add(task);
+                case 3 -> board.getCompleted().add(task);
+                default -> {
+                    // Cancelled tasks are intentionally outside the three board columns.
+                }
+            }
+        }
+        return board;
     }
 
     public Task create(TaskRequest request) {
@@ -73,6 +97,18 @@ public class TaskService {
             throw new BizException(ErrorCode.NOT_FOUND, "任务不存在");
         }
         return requireTask(taskId);
+    }
+
+    public TaskVO updateStatus(Long taskId, TaskStatusRequest request) {
+        Task task = requireTask(taskId);
+        Integer status = request.getStatus();
+        if (status == null || status < 1 || status > 3) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "看板任务状态只能是 1、2 或 3");
+        }
+        if (!status.equals(task.getStatus()) && taskMapper.updateStatusById(taskId, status) != 1) {
+            throw new BizException(ErrorCode.NOT_FOUND, "任务不存在");
+        }
+        return taskMapper.selectBoardTaskById(taskId);
     }
 
     private Task requireTask(Long taskId) {
